@@ -104,3 +104,15 @@ Noch nicht freigegeben, kein Flash-Rezept für den vorliegenden Dump:
 Nächster Schritt: IAN und Firmwareanzeige; danach entscheiden, ob ein
 Herstellerverfahren, ein lesender Debugzugang oder ein anderer dokumentierter
 Serviceweg für genau dieses Gerät geeignet ist.
+
+## 5. Alternative SWD-Adapter (ESP32 / Raspberry Pi Pico)
+
+Ein vorhandenes Entwicklungsboard kann statt eines gekauften Debuggers als CMSIS-DAP-Probe dienen. Kandidaten (für diesen Mäher noch nicht getestet):
+
+- ESP32-S2/S3, USB: [Espressif ESP USB Bridge](https://github.com/espressif/esp-usb-bridge), native USB-Schnittstelle, CMSIS-DAP über USB-Bulk.
+- ESP32/ESP8266, WLAN: [wireless-esp8266-dap](https://github.com/windowsair/wireless-esp8266-dap); alternativ [cmsis_dap_tcp_esp32](https://github.com/bkuschak/cmsis_dap_tcp_esp32) für unterstützte ESP32-Varianten und einen passenden OpenOCD-TCP-Backend.
+- Raspberry Pi Pico/Pico 2, USB: [offizielle debugprobe-Firmware](https://github.com/raspberrypi/debugprobe/releases), siehe [Dokumentation](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html). Die UF2-Datei wird auf den Pico geladen, nicht auf den Mäher.
+
+Ein USB-SWD-Adapter ist für erste Sicherungen zu bevorzugen. OpenOCD muss den tatsächlichen Zielcontroller und dessen Flash unterstützen; CMSIS-DAP allein garantiert das nicht. Die konkrete Zielplatinenbelegung, elektrische Pegel, Versorgung und Flash-Schutzstatus müssen vor einem lesenden Zugriff bestätigt werden. WLAN-Debugzugang weder dauerhaft im Mäher belassen noch öffentlich/netzweit zugänglich machen. Keine Fernprogrammierung während des Betriebs. Keine Schreib-/Löschvorgänge am Mäher in dieser Forschungsphase.
+
+Ein ESP32 als zusätzliche Steuerung wäre ein anderes Projekt: zunächst nur passive Telemetrie auf einer bestätigten Schnittstelle. Eine externe Steuerung von Fahrmotoren oder Übernahme von Sicherheitsfunktionen setzt eine vollständig validierte Schnittstelle und Sicherheitsarchitektur voraus. Für die aktuelle Aufgabe ist eine unveränderte Originalsteuerung mit gezielter Analyse sinnvoller.
