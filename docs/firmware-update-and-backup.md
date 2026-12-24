@@ -1,0 +1,106 @@
+# Firmware update, backup and development workflow
+
+Stand 24.12.2026. **Noch keine installierbare Custom-Firmware.** Das vorhandene
+`firmware.bin` ist ein PMRA-A1-Flash-Dump, keine für PMRDA A1/B1 freigegebene
+Update-Datei. Nicht auf Verdacht in den Mäher schreiben.
+
+## 1. Vor dem Update: Geräteversion dokumentieren
+
+- Typenschild: Modell und IAN, ggf. Produktionsdatum.
+- Display: Einstellungen → Information; alle angezeigten Versionsnummern und
+  Arbeits-/Fehlerprotokoll dokumentieren, soweit vorhanden.
+- Keine Seriennummer, PIN, WLAN-Daten oder unbereinigten RAM-Dumps öffentlich
+  ins Repository stellen.
+- Für unser Projekt zuerst die aktuelle Version dokumentieren, bevor ein
+  Herstellerupdate sie eventuell ersetzt. Ein Foto des Typenschildes reicht
+  zunächst; das Öffnen des Gerätes ist dafür nicht erforderlich.
+
+## 2. Offizielles Firmware-Update
+
+Für den PMRDA 20-Li A1 beschreibt die Herstelleranleitung, S. 30 (DE),
+folgenden Ablauf:
+
+1. Mäher in sicheren Zustand bringen, nicht während des Mähens aktualisieren.
+2. Klappe öffnen und Display mit der eigenen PIN entsperren.
+3. Über OK ins Hauptmenü wechseln.
+4. Einstellungen und anschließend Versionscheck auswählen.
+5. Bei verfügbarer neuer Firmware erfolgt Download und Installation
+   automatisch. Für zuverlässige Versorgung und die erforderliche Verbindung
+   sorgen; den Updatevorgang nicht unterbrechen.
+6. Nach Abschluss Versionsnummer und Funktion gemäß Betriebsanleitung prüfen.
+
+Die genaue Menüführung und der Updateweg bei PMRDA B1 sind anhand der IAN
+noch zu bestätigen. Eine WLAN-Verbindung bzw. die Hersteller-App kann für das
+offizielle Verfahren erforderlich sein; eine beliebige BIN-Datei lässt sich
+damit nicht nachweislich installieren.
+
+Quelle: [Grizzly Tools, PMRDA 20-Li A1, IAN 356377_2007, Betriebsanleitung](https://grizzlytools.de/wp-content/uploads/2023/04/Grizzly-Tools-Werkzeuge-Gartengeraete-Reinigungsgeraete-BDA-Maehroboter-PMRDA_20-Li_A1.pdf), S. 30/66.
+
+## 3. Entwicklungszugang und Backup — erst nach Identifikation
+
+Das PMRA-A1-Reverse-Engineering spricht für einen GD32F303-basierten
+Hauptcontroller (siehe upstream [Schaltplan](https://github.com/Nekraus/PARKSIDE_PMRA/blob/main/PMRA/GDF303.kicad_sch)).
+Der PMRDA kann eine andere Hauptplatine, ein anderes Firmwarelayout und
+separate Kommunikations- oder Motorcontroller haben.
+
+Bei bestätigtem GD32 und zugänglicher SWD-Schnittstelle kommt ein
+GD-Link-Programmer mit der GD-Link Utility Programmer Software in Betracht.
+Ein kompatibler J-Link ist eine weitere Möglichkeit, nachdem der konkrete MCU
+und dessen Support geprüft wurden. Ein USB-TTL-Adapter allein ist kein
+SWD-Programmiergerät. Nichts bestellen oder anschließen, bevor die
+Platinenvariante bekannt ist.
+
+### Read-only Vorbereitung
+
+- Akku entnehmen und Ladeversorgung trennen, bevor das Gehäuse geöffnet wird.
+  ESD-Schutz und die Herstellervorgaben für Wartung beachten. Nur qualifizierte
+  Personen sollten interne Elektronikarbeiten ausführen.
+- Platinenaufdruck, MCU-Laserbeschriftung und mögliche Debug-Testpads
+  dokumentieren. Belegung anhand des konkreten Schaltplans/Datenblatts und
+  Messungen verifizieren (SWDIO, SWCLK, GND, Referenzspannung, ggf. NRST).
+  Eine Steckverbinderform oder Kabelfarbe ist kein Beleg für die Belegung.
+- Nur einen physisch gesicherten Entwicklungsaufbau ohne montierte Messer
+  und ohne mögliche unbeabsichtigte Bewegung verwenden. Nicht am laufenden
+  Mäher experimentieren. Keine Spannung über einen Programmieradapter
+  ungeprüft einspeisen.
+- Nach Identifikation des Controllers ausschließlich eine Read-only-Verbindung
+  herstellen. Flash-Größe, Speicherlayout und Schutzstatus auslesen.
+  Falls Lesen geschützt ist, abbrechen: keine Entsperrung, kein Mass Erase,
+  keine Veränderung der Option Bytes.
+- Den vorhandenen Flash zweimal in getrennte Dateien auslesen, inklusive
+  dokumentierter Adressbereiche; separat die Konfiguration/Option Bytes
+  sichern, soweit die Tools dies lesend unterstützen. Nicht unterstellen,
+  dass der Main-Flash sämtliche Gerätekonfiguration enthält.
+- Beide Dateien lokal mit SHA-256 vergleichen (Linux/macOS etwa
+  `sha256sum stock-read-1.bin stock-read-2.bin`; Windows PowerShell:
+  `Get-FileHash stock-read-1.bin -Algorithm SHA256` und entsprechend für
+  die zweite Datei). Bei Abweichung die Ursache klären und nicht weitergehen.
+  Originale unverändert und privat aufbewahren. Nur Hash und bereinigte
+  technische Metadaten öffentlich dokumentieren.
+
+Herstellerreferenzen: [GigaDevice GD-Link Utility Programmer](https://www.gd32mcu.com/en/download/7?kw=gd-link),
+[GD-Link Programmer User Manual](https://www.tme.eu/Document/c52a4ed369b948cdcd5be06bd88d6771/GigaDevice%2BGD-Link%2BProgrammer.pdf).
+
+## 4. Voraussetzungen für spätere Custom-Firmware
+
+Noch nicht freigegeben, kein Flash-Rezept für den vorliegenden Dump:
+- Exakter Zielcontroller, Hardwarelayout und Originalversion identifiziert;
+  reproduzierbares, vollständiges Backup sowie geprüfter Wiederherstellungsweg.
+- Identische Navigationsfunktionen in der Ziel-Firmware nachgewiesen.
+- Bootloader, gültiges Updateformat, Adressbereiche, Integritätsprüfung und
+  eventuelle Signaturbedingungen verstanden und unverändert eingehalten.
+- Zunächst Simulation; anschließend validierter, bewegungsgesicherter Aufbau
+  ohne Messer mit unabhängiger Abschaltmöglichkeit. Keine Schutzfunktion
+  deaktivieren oder umgehen.
+- Vollständige Regression von STOP, Anheben, Kippen, Drahtverlust,
+  Begrenzung, Messermotor, Antriebsstrom/Blockierung, Watchdog,
+  Kommunikationsverlust und Fehlerzuständen; Nachweis sicherer Eigenschaften
+  auch beim Rückwärtsfahren.
+- Erst nach diesen Nachweisen ist eine gerätespezifische Schreib- und
+  Verifizierungsanleitung sinnvoll. Bis dahin bleibt der Serienzustand
+  unverändert. Ein gültiger Hash oder erfolgreicher Flash allein belegt
+  keine sichere Funktion.
+
+Nächster Schritt: IAN und Firmwareanzeige; danach entscheiden, ob ein
+Herstellerverfahren, ein lesender Debugzugang oder ein anderer dokumentierter
+Serviceweg für genau dieses Gerät geeignet ist.
