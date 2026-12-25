@@ -116,3 +116,11 @@ Ein vorhandenes Entwicklungsboard kann statt eines gekauften Debuggers als CMSIS
 Ein USB-SWD-Adapter ist für erste Sicherungen zu bevorzugen. OpenOCD muss den tatsächlichen Zielcontroller und dessen Flash unterstützen; CMSIS-DAP allein garantiert das nicht. Die konkrete Zielplatinenbelegung, elektrische Pegel, Versorgung und Flash-Schutzstatus müssen vor einem lesenden Zugriff bestätigt werden. WLAN-Debugzugang weder dauerhaft im Mäher belassen noch öffentlich/netzweit zugänglich machen. Keine Fernprogrammierung während des Betriebs. Keine Schreib-/Löschvorgänge am Mäher in dieser Forschungsphase.
 
 Ein ESP32 als zusätzliche Steuerung wäre ein anderes Projekt: zunächst nur passive Telemetrie auf einer bestätigten Schnittstelle. Eine externe Steuerung von Fahrmotoren oder Übernahme von Sicherheitsfunktionen setzt eine vollständig validierte Schnittstelle und Sicherheitsarchitektur voraus. Für die aktuelle Aufgabe ist eine unveränderte Originalsteuerung mit gezielter Analyse sinnvoller.
+
+## 6. Confirmed target device — 2026-12-25
+
+Aus dem Typenschild bestätigt: **PMRDA 20-Li B2, IAN 462731_2307**, Fertigung 09/2023, 20 V, 8,8 kg, Schnittbreite 220 mm, 3100 min⁻¹, IPX4. Seriennummer und Typenschildfoto werden bewusst nicht veröffentlicht.
+
+[Passende deutsche Herstelleranleitung](https://www.lidl.de/assets/gcp5f5b3b88ef7b4e79ae71bb5e3644ee60.pdf): S. 26, Menü **Einstellung → Information → Geräteinformationen**; dort zunächst vorhandene Informationen und eventuell angezeigte Softwareversion(en) dokumentieren. S. 30 bestätigt den automatischen Herstellerupdateweg über Versionscheck. Diesen vor der Bestandserfassung nicht auslösen.
+
+[PMRA B2 Firmware Playground](https://github.com/christian-nils/PMRA_B2_firmware_playground) nennt einen GD32F303ZET6 für den **PMRA** B2 (ohne D). Das ist ein relevanter Vergleichshinweis, aber kein Nachweis für denselben Controller im **PMRDA** B2. Noch offen: Firmwareversion, PCB-Revision, MCU-Beschriftung, Debugschnittstelle und kompatibles Speicherlayout. Der analysierte A1-Dump bleibt eine Referenz; keine Übertragung seiner Adressen oder Binärdatei auf die Zielhardware ohne Nachweis.
